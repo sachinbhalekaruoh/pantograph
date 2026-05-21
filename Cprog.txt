@@ -1,0 +1,78 @@
+#include <stdio.h>
+#include <math.h>
+#include <vector>
+
+#define N1 10000000// number of steps
+#define h 0.1// step size
+// pantograph equation x'(t)=f(t,x(t),x(qt)), 0<q<1. Here f(t, x(t), x(qt))=a x(t)+ b x(qt).
+
+double a = -5.4;  // Set your  value
+double b = -6.0;  // Set your value
+double q = 0.9;  // Set your value
+
+double f(double tt, double xx, double yy) {
+    return a * xx + b * yy;
+}
+
+static double t[N1 + 1];
+static double x[N1 + 2];
+static double xp[N1 + 2];
+static double v[N1 + 2];
+int main() {
+    int j, n, m, k;
+    double delta;
+
+    // Initialize time array
+    for (j = 0; j <= N1; j++) {
+        t[j] = j * h;
+    }
+
+    // Initial condition
+    x[0] = 1.0;  // Set your initial value
+    v[0] = x[0];
+
+    k = (int)(1.0 / (1.0 - q));
+
+    for (n = 0; n <= N1; n++) {
+        xp[n + 1] = x[n] + h * f(t[n], x[n], v[n]);
+
+        m = (int)((1.0 - q) * (n + 1));
+        delta = (1.0 - q) * (n + 1) - m;
+
+        if (n < k) {
+            v[n + 1] = delta * x[n - m] + (1.0 - delta) * xp[n + 1 - m];
+        }
+        else {
+            v[n + 1] = delta * x[n - m] + (1.0 - delta) * x[n + 1 - m];
+        }
+
+        x[n + 1] = x[n] + h / 2.0 * (f(t[n + 1], xp[n + 1], v[n + 1]) + f(t[n], x[n], v[n]));
+
+        if (n < k) {
+            v[n + 1] = delta * x[n - m] + (1.0 - delta) * x[n + 1 - m];
+        }
+    }
+
+    // Output results
+    for (int i = 0; i <= N1; i++) {
+        printf("%20lf\t%20lf\n", t[i], x[i]);
+    }
+
+// Uncomment the following commands if you want to save the output as a csv file.
+    //FILE *fp = fopen("output.csv", "w");
+    //if (fp == NULL) {
+    //    perror("Unable to create output.csv");
+    //    return 1;
+    //}
+
+  //  // Optional: write header
+    //fprintf(fp, "Time,X\n");
+
+    //for (int i = 0; i <= N1; i++) {
+    //    fprintf(fp, "%.7f,%.7f\n", t[i], x[i]);
+    //}
+
+    //fclose(fp);
+
+    return 0;
+}
